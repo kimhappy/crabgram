@@ -1,0 +1,140 @@
+//! The plugin: a gain with an output meter.
+
+#![feature(generic_const_exprs)]
+
+use crabgram::prelude::*;
+use crabgram_dsp::{Ramp, amplitude, frames};
+
+/// Bottom of the output meter.
+pub const FLOOR_DB: f32 = -60.0;
+
+/// How long the gain takes to reach a new value.
+const GAIN_SECONDS: f64 = 0.010;
+
+/// The decibels of the linear `gain`, finite even for silence.
+#[must_use]
+pub fn gain_to_db(gain: f32) -> f32 {
+    20.0 * gain.max(f32::MIN_POSITIVE).log10()
+}
+
+/// The control ports.
+#[derive(Controls)]
+pub struct Params {
+    /// On the quick pot and on an expression pedal.
+    #[control(default = 0.0, min = -24.0, max = 12.0, unit = Decibel, quick_pot, expression_pedal)]
+    pub gain: f32,
+    /// Shown as a meter.
+    #[control(output, default = FLOOR_DB, min = FLOOR_DB, max = 0.0, unit = Decibel)]
+    pub peak: f32,
+}
+
+/// One gain for every channel, ramped so that no change clicks.
+pub struct {{ struct_name }} {
+    gain: Ramp,
+}
+
+impl Plugin for {{ struct_name }} {
+    type Controls = Params;
+
+    const INFO: Info = info! {
+        uri: c"{{ uri }}",
+        name: "{{ project_name }}",
+        description: "{{ description }}",
+        abbreviation: "{{ abbreviation }}",
+        category: {{ category }},
+{%- if instrument != "any" %}
+        instrument: {{ instrument.title() }},
+{%- endif %}
+        channels: {{ channels }},
+{%- if license_document %}
+        license_document: "{{ license_document }}",
+{%- endif %}
+{%- if licensing != "off" %}
+        licensing: {{ licensing.title() }},
+{%- endif %}
+    };
+
+    fn new() -> Self {
+        Self {
+            gain: Ramp::new(1.0, frames(GAIN_SECONDS, SAMPLE_RATE)),
+        }
+    }
+
+    fn run(&mut self, controls: &Params, context: &mut Context<'_, Self>) {
+        let target = if context.is_enabled() {
+            amplitude(controls.gain)
+        } else {
+            1.0
+        };
+
+        if context.is_reset() {
+            self.gain.jump(target);
+        } else {
+            self.gain.set(target);
+        }
+
+        let gains = self.gain.frames::<FRAMES>();
+        let peak = context
+            .buffers()
+            .into_iter()
+            .flat_map(|channel| channel.iter_mut().zip(gains))
+            .fold(0.0_f32, |peak, (sample, gain)| {
+                *sample *= gain;
+                peak.max(sample.abs())
+            });
+
+        context.write(Params::PEAK, gain_to_db(peak));
+    }
+}
+
+export!({{ struct_name }});
+
+#[cfg(test)]
+mod tests {
+    use crabgram::testing::{Block, Rig};
+    use rstest::rstest;
+
+    use super::*;
+
+    #[global_allocator]
+    static ALLOCATOR: crabgram::testing::CountingAllocator = crabgram::testing::CountingAllocator;
+
+    #[rstest]
+    #[case::quieter(-6.0)]
+    #[case::unchanged(0.0)]
+    #[case::louder(12.0)]
+    fn the_first_block_starts_at_the_set_gain(#[case] gain: f32) {
+        let block = Rig::<{{ struct_name }}>::new().process(Block {
+            audio: [[0.5; FRAMES]; {{ channels }}],
+            controls: Params {
+                gain,
+                ..Params::default()
+            },
+            ..Block::default()
+        });
+
+        assert!(
+            block
+                .audio
+                .iter()
+                .flatten()
+                .all(|it| (it - 0.5 * amplitude(gain)).abs() < 1.0e-6)
+        );
+    }
+
+    #[rstest]
+    fn a_bypassed_block_passes_the_signal_through() {
+        let input = [core::array::from_fn(|frame| frame as f32 / FRAMES as f32); {{ channels }}];
+        let block = Rig::<{{ struct_name }}>::new().process(Block {
+            audio: input,
+            controls: Params {
+                gain: 12.0,
+                ..Params::default()
+            },
+            enabled: false,
+            ..Block::default()
+        });
+
+        assert_eq!(block.audio, input);
+    }
+}

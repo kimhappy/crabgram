@@ -1,0 +1,5 @@
+error: the expression pedal cannot move a hidden control
+ --> tests/ui/controls_expression_pedal_on_hidden.rs:3:23
+  |
+3 |     #[control(hidden, expression_pedal)]
+  |                       ^^^^^^^^^^^^^^^^

@@ -1,0 +1,5 @@
+error: only an input can be for the expression pedal
+ --> tests/ui/controls_expression_pedal_on_output.rs:3:23
+  |
+3 |     #[control(output, expression_pedal)]
+  |                       ^^^^^^^^^^^^^^^^
