@@ -1,0 +1,45 @@
+# {{ project_name }}
+
+{{ description }}
+
+An LV2 plugin for the Darkglass Anagram, written with [crabgram](https://github.com/kimhappy/crabgram).
+
+## First steps
+
+Nix reads the project through git, so both flake files must be tracked.
+
+```sh
+git add -N flake.nix
+nix develop
+git add flake.lock
+```
+
+## Commands
+
+`nix develop` opens the native shell, `nix develop .#anagram` the device shell.
+
+```sh
+cargo {{ project_slug }} bundle  # native: standalone app; device: LV2 bundle
+cargo {{ project_slug }} check   # check the bundle
+cargo {{ project_slug }} deploy  # device: check and install over SSH; --host <ssh destination> for another host
+cargo test
+cargo miri test -p {{ project_slug }}
+cargo doc --open --features crabgram/testing  # the reference of crabgram and its test harness
+```
+
+Start the standalone app from the native shell: `build/{{ project_slug }}/{{ project_slug }}`.
+{%- if styling %}
+
+## Images
+
+`asset/background.png` holds one 1424x280 frame per page, side by side. A page has six slots, so a seventh slot needs a second frame.
+{%- endif %}
+
+## Update crabgram
+
+`Cargo.lock` pins the crates and `flake.lock` pins the shells. Update both:
+
+```sh
+cargo update -p crabgram
+nix flake update crabgram
+```

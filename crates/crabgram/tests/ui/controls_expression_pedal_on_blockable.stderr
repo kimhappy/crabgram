@@ -1,0 +1,5 @@
+error: the expression pedal cannot move a blockable control
+ --> tests/ui/controls_expression_pedal_on_blockable.rs:3:26
+  |
+3 |     #[control(blockable, expression_pedal)]
+  |                          ^^^^^^^^^^^^^^^^

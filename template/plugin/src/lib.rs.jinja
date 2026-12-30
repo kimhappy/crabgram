@@ -1,0 +1,159 @@
+#![feature(generic_const_exprs)]
+
+use crabgram::prelude::*;
+use crabgram_dsp::{Ramp, amplitude, decibels, frames};
+
+pub const FLOOR_DB: f32 = -60.0;
+
+const GAIN_SECONDS: f64 = 0.010;
+
+#[derive(Clone, Controls)]
+pub struct Params {
+    #[control(default = 0.0, min = -24.0, max = 12.0, unit = Decibel, quick_pot, expression_pedal)]
+    pub gain: f32,
+    #[control(output, default = FLOOR_DB, min = FLOOR_DB, max = 0.0, unit = Decibel)]
+    pub peak: f32,
+}
+
+pub struct {{ struct_name }} {
+    gain: Ramp,
+}
+
+impl Plugin for {{ struct_name }} {
+    type Controls = Params;
+
+    const INFO: Info = info! {
+        uri: c"{{ uri }}",
+        name: "{{ project_name }}",
+        description: "{{ description }}",
+        abbreviation: "{{ abbreviation }}",
+        category: {{ category }},
+{%- if instrument != "any" %}
+        instrument: {{ instrument.title() }},
+{%- endif %}
+        channels: {{ channels }},
+{%- if license_document %}
+        license_document: "{{ license_document }}",
+{%- endif %}
+{%- if licensing != "off" %}
+        licensing: {{ licensing.title() }},
+{%- endif %}
+    };
+
+    fn new() -> Self {
+        Self {
+            gain: Ramp::new(1.0, frames(GAIN_SECONDS)),
+        }
+    }
+
+    fn run(&mut self, controls: &Params, context: &mut Context<'_, Self>) {
+        let target = if context.is_enabled() {
+            amplitude(controls.gain)
+        } else {
+            1.0
+        };
+
+        self.gain.follow(target, context.is_activated());
+
+        let gains = self.gain.frames::<FRAMES>();
+        let peak = context
+            .buffers()
+            .into_iter()
+            .flat_map(|channel| channel.iter_mut().zip(gains))
+            .fold(0.0_f32, |peak, (sample, gain)| {
+                *sample *= gain;
+                peak.max(sample.abs())
+            });
+
+        context.write(Params::PEAK, decibels(peak));
+    }
+}
+
+export!({{ struct_name }});
+
+#[cfg(test)]
+mod tests {
+    use crabgram::testing::{Block, Rig, assert_no_click, assert_reset_starts_fresh};
+    use rstest::rstest;
+
+    use super::*;
+
+    #[global_allocator]
+    static ALLOCATOR: crabgram::testing::CountingAllocator = crabgram::testing::CountingAllocator;
+
+    #[rstest]
+    #[case::quieter(-6.0)]
+    #[case::unchanged(0.0)]
+    #[case::louder(12.0)]
+    fn the_first_block_starts_at_the_set_gain(#[case] gain: f32) {
+        let block = Rig::<{{ struct_name }}>::new().process(Block {
+            audio: [[0.5; FRAMES]; {{ channels }}],
+            controls: Params {
+                gain,
+                ..Params::default()
+            },
+            ..Block::default()
+        });
+
+        assert!(
+            block
+                .audio
+                .iter()
+                .flatten()
+                .all(|it| (it - 0.5 * amplitude(gain)).abs() < 1.0e-6)
+        );
+    }
+
+    #[rstest]
+    fn a_bypassed_block_passes_the_signal_through() {
+        let input = [core::array::from_fn(|frame| frame as f32 / FRAMES as f32); {{ channels }}];
+        let block = Rig::<{{ struct_name }}>::new().process(Block {
+            audio: input,
+            controls: Params {
+                gain: 12.0,
+                ..Params::default()
+            },
+            enabled: false,
+            ..Block::default()
+        });
+
+        assert_eq!(block.audio, input);
+    }
+
+    fn at(gain: f32) -> Block<{{ struct_name }}> {
+        Block {
+            controls: Params {
+                gain,
+                ..Params::default()
+            },
+            ..Block::default()
+        }
+    }
+
+    #[rstest]
+    fn a_change_leaves_no_click() {
+        let loud = at(12.0);
+        let bypassed = Block {
+            enabled: false,
+            ..at(12.0)
+        };
+
+        assert_no_click(0.1, 200, &at(-12.0), &loud);
+        assert_no_click(0.1, 200, &loud, &bypassed);
+    }
+
+    #[rstest]
+    fn a_preset_change_leaves_no_click() {
+        let transition = Rig::<{{ struct_name }}>::new().transition(0.1, 200, |index| Block {
+            reset: index == 200,
+            ..at(if index < 200 { -6.0 } else { 6.0 })
+        });
+
+        assert!(!transition.clicks(), "{transition:?}");
+    }
+
+    #[rstest]
+    fn a_reset_plays_like_a_fresh_instance() {
+        assert_reset_starts_fresh(100, &at(12.0), &at(12.0));
+    }
+}

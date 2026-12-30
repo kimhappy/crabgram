@@ -1,0 +1,11 @@
+[alias]
+{{ project_slug }} = "run --quiet --package {{ project_slug }}-xtask --"
+
+# `generic_const_exprs` needs the old trait solver outside coherence.
+[build]
+rustflags = ["-Znext-solver=coherence"]
+rustdocflags = ["-Znext-solver=coherence"]
+
+# x86-64-v3 has fused multiply-add in hardware. These flags replace those of `build`.
+[target.'cfg(target_arch = "x86_64")']
+rustflags = ["-Znext-solver=coherence", "-Ctarget-cpu=x86-64-v3"]

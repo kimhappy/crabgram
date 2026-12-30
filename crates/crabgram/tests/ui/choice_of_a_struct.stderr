@@ -1,0 +1,5 @@
+error: Choice derives only for enums
+ --> tests/ui/choice_of_a_struct.rs:2:8
+  |
+2 | struct Shape;
+  |        ^^^^^

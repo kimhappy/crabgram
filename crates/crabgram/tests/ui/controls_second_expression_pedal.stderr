@@ -1,0 +1,5 @@
+error: only one control can be for the expression pedal
+ --> tests/ui/controls_second_expression_pedal.rs:5:15
+  |
+5 |     #[control(expression_pedal)]
+  |               ^^^^^^^^^^^^^^^^

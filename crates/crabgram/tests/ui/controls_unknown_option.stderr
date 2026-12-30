@@ -1,0 +1,5 @@
+error: expected one of `name`, `short_name`, `output`, `default`, `min`, `max`, `unit`, `logarithmic`, `expensive`, `hidden`, `saved`, `blockable`, `quick_pot`, `expression_pedal`
+ --> tests/ui/controls_unknown_option.rs:3:15
+  |
+3 |     #[control(hiden)]
+  |               ^^^^^

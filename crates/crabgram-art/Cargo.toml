@@ -1,0 +1,18 @@
+[package]
+name = "crabgram-art"
+description = "Pixel art for the images of crabgram plugins"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+png.workspace = true
+
+[dev-dependencies]
+rstest.workspace = true
+
+[lints]
+workspace = true

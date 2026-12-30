@@ -1,0 +1,150 @@
+{
+  "nodes": {
+    "darkglass-lv2-extensions": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796138105,
+        "narHash": "sha256-TRXvwne1sasZ+fHwdsDgvegSuYLFaonwoIxgPteXHbE=",
+        "owner": "Darkglass-Electronics",
+        "repo": "LV2-Extensions",
+        "rev": "63cb36df8cbcde066eb0839adf641b9e815696a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Darkglass-Electronics",
+        "repo": "LV2-Extensions",
+        "rev": "63cb36df8cbcde066eb0839adf641b9e815696a6",
+        "type": "github"
+      }
+    },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1798473549,
+        "narHash": "sha256-Yyo2hrZHmHMK6QYpovN/RPk/NnmwRr+/rH1SkHpu1ME=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "d5e5055f2e7109b55df0c4ef32187ecf7cd4830f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "kxstudio-lv2-extensions": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772133262,
+        "narHash": "sha256-IqF8aQXDU7tGAt/fjZbO8RBxvlc0oOfb+EKTOWKZemc=",
+        "owner": "KXStudio",
+        "repo": "LV2-Extensions",
+        "rev": "08b09df09299a8be6912ec68eaaeff19359e00e0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "KXStudio",
+        "repo": "LV2-Extensions",
+        "rev": "08b09df09299a8be6912ec68eaaeff19359e00e0",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-gcc15": {
+      "locked": {
+        "lastModified": 1789430235,
+        "narHash": "sha256-cQBoMd01KV3CZAdHcUiHJ6YeWwAhNU5OJSL8zIAl72M=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ad8b1fa9990fe72bb3a57f0716dd71cf3e7ab8f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ad8b1fa9990fe72bb3a57f0716dd71cf3e7ab8f8",
+        "type": "github"
+      }
+    },
+    "plugin-builder": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1790966224,
+        "narHash": "sha256-Dvzks8JA0R3KLFIKHDPXq0QU+rKK3bmpQVDP8aJMP68=",
+        "owner": "Darkglass-Electronics",
+        "repo": "plugin-builder",
+        "rev": "06ef008ccb9276fc3dc110d1ab04d68d3156b3c4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Darkglass-Electronics",
+        "repo": "plugin-builder",
+        "rev": "06ef008ccb9276fc3dc110d1ab04d68d3156b3c4",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "darkglass-lv2-extensions": "darkglass-lv2-extensions",
+        "fenix": "fenix",
+        "kxstudio-lv2-extensions": "kxstudio-lv2-extensions",
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-gcc15": "nixpkgs-gcc15",
+        "plugin-builder": "plugin-builder",
+        "rust-manifest": "rust-manifest"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798444634,
+        "narHash": "sha256-FT73vt93uXraKRlUGO+E5AEKI6PPJ3ssM7UzQheIcE8=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "49d15658bf901401c31c7edb97e1187eef2fd169",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
+      }
+    },
+    "rust-manifest": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-2RERcCBUkH0s9VYKykStlHEilEDCi66sf9pov65te0E=",
+        "type": "file",
+        "url": "https://static.rust-lang.org/dist/2026-12-23/channel-rust-nightly.toml"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://static.rust-lang.org/dist/2026-12-23/channel-rust-nightly.toml"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

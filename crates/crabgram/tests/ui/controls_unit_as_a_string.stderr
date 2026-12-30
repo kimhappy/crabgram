@@ -1,0 +1,5 @@
+error: `unit` names a variant of `Unit` alone, as `unit = Hertz`
+ --> tests/ui/controls_unit_as_a_string.rs:3:22
+  |
+3 |     #[control(unit = "Hertz")]
+  |                      ^^^^^^^

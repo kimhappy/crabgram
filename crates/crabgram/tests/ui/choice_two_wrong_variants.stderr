@@ -1,0 +1,11 @@
+error: a Choice takes its values from the variant order, not from discriminants
+ --> tests/ui/choice_two_wrong_variants.rs:3:12
+  |
+3 |     Sine = 1,
+  |            ^
+
+error: expected `label = "..."`
+ --> tests/ui/choice_two_wrong_variants.rs:4:14
+  |
+4 |     #[choice(name = "Saw Up")]
+  |              ^^^^

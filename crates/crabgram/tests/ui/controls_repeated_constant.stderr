@@ -1,0 +1,5 @@
+error: another field already makes the constant `LEVEL`: rename one
+ --> tests/ui/controls_repeated_constant.rs:5:5
+  |
+5 |     Level: f32,
+  |     ^^^^^

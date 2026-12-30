@@ -1,0 +1,9 @@
+[build]
+rustflags = ["-Znext-solver=coherence"]
+rustdocflags = ["-Znext-solver=coherence"]
+
+# Stand-ins for what the `bundle` command sets for a plugin.
+[env]
+CRABGRAM_PLUGIN = "plugin"
+CRABGRAM_PACKAGE = "crabgram-standalone"
+CRABGRAM_VERSION = "0.0.0"
